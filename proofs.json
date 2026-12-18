@@ -1,5 +1,5 @@
 {
-  "lemonfiber": "0.16.0",
+  "lemonfiber": "d3bfa03005c6e491c5f12cb95f8fa848feda42a1",
   "against": "recordings",
   "proofs": [
     {
@@ -11,18 +11,6 @@
     {
       "id": "kavita.status-is-not-an-answer",
       "kind": "proof",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
-      "id": "media.serve/guarded",
-      "kind": "probe",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
-      "id": "media.serve/catalogue",
-      "kind": "probe",
       "outcome": "passed",
       "detail": ""
     },

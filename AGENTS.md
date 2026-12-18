@@ -1,4 +1,4 @@
-# AGENTS.md — lemonfiber-plugins/template
+# AGENTS.md — lemonfiber-plugins/wireguard
 
 > **Start at the roadmap and board on [lemonfiber.app](https://lemonfiber.app),
 > rendered from the report of where every unreleased version stands. Then the
@@ -9,70 +9,41 @@
 
 ## What this repo is
 
-The plugin an author copies, and the **canonical home of the CI harness**.
-`lemonfiber-plugins/komga`, `lemonfiber-plugins/uptime-kuma`, `lemonfiber-plugins/plex` and the
-catalogue `lemonfiber/lemonfiber-plugins` carry
-byte-identical copies of `.github/reader/`, and the ones with a `harness` job fail
-when their copy drifts from this one. Change the harness here, then copy it out;
-changing it there fails.
-
-The plugin itself describes Kavita, and it describes something real on purpose:
-`F10-R7` asks for a template that validates and proves *unmodified*, and a
-template whose proofs are invented teaches an author to invent proofs.
-
-`bundled-part/` is the variant a first-party part of the stack starts from: one
-service, no adapter and no Python, its CI spec's `first-party-plugin` workflow.
-It describes SABnzbd as the stack carries it. `docs/development.md` says what a
-part's repository takes from it.
-
-`built-part/` is the variant for a part whose image lemonfiber builds from its
-upstream's, published and pinned by spec's `first-party-image` workflow. It
-describes Door, built from Caddy with the file capability taken off its binary.
+WireGuard as a first-party lemonfiber plugin: `plugin.toml` and the adapter that
+speaks the `network.egress-guard@1` contract in front of a WireGuard guard. The
+guard runs no control server, so the adapter runs inside the guard's network
+namespace (`network = { fronted = true }`) and reads the tunnel's interface there
+(`ARCH-R920`). The adapter is the Rust crate at the root, built on
+`lemonfiber-adapter-kit` from the core at the commit `Cargo.toml` pins, into the
+image the `Dockerfile` builds. `release.yml` publishes that image from every
+commit on `main` and from the train's tag. `plugin.toml`, `fixtures/` and
+`proofs.json` are the template's Kavita plugin and its proofs; neither the
+guard nor the adapter is in the manifest. The
+[bundle contract](https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/bundle.md)
+says how the catalogue pins this repository and how lemonfiber carries it.
 
 ## The rules you cannot break
 
-- **Nothing here executes.** A plugin is declarative data (`F3-R1`), and
-  contributed code is never run, under any opt-in (`F3-R6`). The Python under
-  `.github/reader/` is CI harness and is not part of what an operator installs:
-  it fetches the lemonfiber release `targets.toml` names, or builds the commit
-  of `main` it names, and asks it.
-- **The plugin is `plugin.toml` and `fixtures/`.** Proofs, claims and
-  contributions live in the manifest, not beside it: an installer reads one file,
-  and something the installer never reads cannot be what `F3-R4` refuses an
-  install over.
-- **The image is named by digest** (`F3-R8`). Moving the pin means re-recording
-  every fixture against the new image in the same change.
-- **A proof asserts a body, never only a status.** Docker's port proxy accepts
-  before anything inside is listening. The one exception is a refusal: a `401`
-  is not something a port proxy can produce.
-- **A proof that could not be run is unproven** (`F3-R5`), never a pass, and
-  no declaration excuses it (`F10-R16`). Failing as declared is its own
-  verdict, written apart from passed and failed and never counted as passed
-  (`F10-R13`).
-- **Sonar's ignores live in the SonarCloud project, never in a file here.**
-  Automatic analysis reads no issue ignore from the repository, so a repository
-  made from this one needs `docker:S8431` ignored on `**/Dockerfile*` in its
-  project's settings: every image is named by tag and digest (ADR-0025).
-- **No field beyond the contract's set.** A manifest carrying one is refused by
-  name rather than ignored (`ARCH-R84`).
-- **The format is lemonfiber's to describe, and nothing here describes it.**
-  `reader.py` carries no list of tables, fields, kinds, closed sets or capability
-  names, and decides no verdict: `F10-R2` forbids a second description of the
-  format, and every verdict CI reports is `lemonfiber plugin claims`'s own.
-
-## Checks
-
-```
-just ci
-```
-
-Every gate CI runs over the contents of this repository, in CI's order. The jobs
-it leaves out are named in the `justfile` beside the recipe, with what covers
-each. `just` lists the recipes it is made of.
-
-`proofs.json` is generated and committed; CI fails when the committed one is not
-what the run would write. `reader.py proofs` writes it on every run.
-
-## Before you open a PR
-
-`just ci` turns this clone's git hooks on as its first step.
+- **The plugin id is the service's id** (`ARCH-R266`). The container, the
+  configuration directory, the settings and the journal keep their names.
+- **The guard is the service `wireguard`.** It speaks no contract. The adapter
+  fronts it from inside its network namespace, publishes nothing itself and holds
+  no privilege.
+- **`up` is the tunnel's interface, read in the guard's namespace.** It is `true`
+  only where `wg0` is listed in `/proc/net/dev` and the bytes it received grew
+  within the last 210 seconds: WireGuard's reject-after time of 180, the
+  persistent keepalive of 25 and the rekey timeout of 5. The counters are read
+  every 5 seconds and at each question. A counter first read, or read lower than
+  before, says nothing of when it grew.
+- **`forwarded` answers none and `secure` answers at once** (`ARCH-R357`): the
+  guard forwards no port and runs no control server to hold to a credential.
+- **Every service declares `reaches` and `asks_for`** (`ARCH-R270`).
+- **No Python here.** The reader is spec's `first-party-plugin` workflow's.
+- **No `unwrap`, `expect`, `panic` or indexing** outside tests. The lints in
+  `Cargo.toml` are the core's.
+- **The core's crates move with the train.** The `rev` in `Cargo.toml` is the
+  core commit `targets.toml` names, the same for every `lemonfiber-*` crate.
+- **The adapter's releases are read from `plugin.toml`**, their one home:
+  `build.rs` writes `RELEASES` from the `tag` and `digest` of the service an
+  adapter service `fronts`, and none where no service fronts another. Moving the
+  guard's digest moves its `tag` with it in the same change.
