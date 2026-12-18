@@ -1,4 +1,4 @@
-#:schema https://github.com/lemonfiber/lemonfiber/releases/download/v0.16.0/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/d3bfa03005c6e491c5f12cb95f8fa848feda42a1/contract/plugin-manifest.schema.json
 # The template plugin. Copy this repository, replace the service, keep the shape.
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
