@@ -1,0 +1,8 @@
+{
+  "recorded_from": "lscr.io/linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b",
+  "note": "The image's own `wg`, run through linuxserver.io's init in the container lemonfiber makes for the guard, with what the egress guard's shape grants and no network. The init writes its start first, finds no tunnel configuration and says so, then hands over to `wg`, which names the wireguard-tools release and exits 0; the first 1 KiB of output is kept, which holds the init's opening lines.",
+  "run": {
+    "args": ["sh", "-c", "wg --version"]
+  },
+  "result": {"exit": 0, "stdout_starts_with": "[migrations] started\n[migrations] no migrations found\n───────────────────────────────────────\n\n      ██╗     ███████╗██╗ ██████╗\n      ██║     ██╔════╝██║██╔═══██╗\n      ██║     ███████╗██║██║   ██║\n      ██║     ╚════██║██║██║   ██║\n      ███████╗███████║██║╚██████╔╝\n      ╚══════╝╚══════╝╚═╝ ╚═════╝\n\n   Brought to you by linuxserver.io\n───────────────────────────────────────\n\nTo support the app dev(s) visit:\nWireGuard: https://www.wireguard.com/donations/\n\nTo support LSIO projects visit:\nhttps://www.linuxserver.io/donate/\n\n────────────────────"}
+}

@@ -3,20 +3,8 @@
   "against": "recordings",
   "proofs": [
     {
-      "id": "kavita.serves",
+      "id": "wireguard.tools",
       "kind": "proof",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
-      "id": "kavita.status-is-not-an-answer",
-      "kind": "proof",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
-      "id": "kavita:settings-guarded",
-      "kind": "check",
       "outcome": "passed",
       "detail": ""
     }
