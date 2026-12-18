@@ -2,21 +2,16 @@
 
 use toml::{Table, Value};
 
-/// What the core says of a capability in `[requires]` it does not offer a plugin, which
-/// the plugin verdict reports and does not fail on, since `targets.toml` claims no install.
-const UNOFFERED: &str = "is not something this build offers a plugin";
-
 fn manifest() -> String {
     std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/plugin.toml")).unwrap_or_default()
 }
 
 #[test]
-fn the_pinned_core_refuses_nothing_in_the_manifest_the_plugin_verdict_fails_on() {
+fn the_pinned_core_refuses_nothing_in_the_manifest() {
     let read: Result<lemonfiber_plugin::Manifest, _> = toml::from_str(&manifest());
     let refused: Vec<String> = match read {
         Ok(manifest) => lemonfiber_plugin::refusals(&manifest, &[])
             .into_iter()
-            .filter(|violation| !violation.message.contains(UNOFFERED))
             .map(|violation| format!("{}: {}", violation.location, violation.message))
             .collect(),
         Err(why) => vec![why.to_string()],

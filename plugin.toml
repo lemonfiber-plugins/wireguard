@@ -102,7 +102,7 @@ hostname        = "reader"
 dashboard_group = "Library"
 
 [requires]
-capabilities = ["service.add", "service.health.http", "doctor.contribute"]
+capabilities = ["doctor.contribute"]
 
 # ─── Proofs ──────────────────────────────────────────────────────────────────
 #
