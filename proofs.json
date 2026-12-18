@@ -15,18 +15,6 @@
       "detail": ""
     },
     {
-      "id": "media.serve/guarded",
-      "kind": "probe",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
-      "id": "media.serve/catalogue",
-      "kind": "probe",
-      "outcome": "passed",
-      "detail": ""
-    },
-    {
       "id": "kavita:settings-guarded",
       "kind": "check",
       "outcome": "passed",
