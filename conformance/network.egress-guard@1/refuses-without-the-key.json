@@ -1,5 +1,5 @@
 {
-  "recorded_from": "lscr.io/linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b",
+  "recorded_from": "ghcr.io/lemonfiber/wireguard@sha256:3537052f5b66816838a8a931e5e76914a45c3c3f0708c5ccf3bd1a742a646818",
   "note": "Asked without the plugin's key: the kit refuses it before the adapter is reached. Taken with the stand-ins the manifest declares for WG_ADDRESS, WG_DNS, WG_ENDPOINT, WG_PEER_PUBLIC_KEY, WG_PRESHARED_KEY, WG_PRIVATE_KEY, never with an operator's value.",
   "request": {"method": "POST", "path": "/lemonfiber/network.egress-guard/v1/up", "accept": "application/json"},
   "response": {"status": 401}

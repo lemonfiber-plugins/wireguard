@@ -1,15 +1,17 @@
 # WireGuard for lemonfiber
 
-**Routes torrent traffic through your own WireGuard tunnel.**
+**Routes torrent traffic through your own WireGuard tunnel and blocks it if the tunnel drops.**
 Without it: Your home IP is visible to every peer.
 
 ## What it is
 
-The egress guard of a lemonfiber stack standing in for Gluetun: linuxserver.io's
-WireGuard image, which everything torrent-shaped is routed through, and the
-adapter that speaks lemonfiber's `network.egress-guard@1` contract for it. The
-adapter is built from this repository, and its image is published from every
-commit on `main` and from the release train's tag.
+The egress guard of a lemonfiber stack standing in for Gluetun:
+[`lemonfiber/lemonfiber-wireguard`](https://github.com/lemonfiber/lemonfiber-wireguard)'s
+image, linuxserver.io's WireGuard writing its tunnel and a kill switch as it
+starts, which everything torrent-shaped is routed through, and the adapter
+that speaks lemonfiber's `network.egress-guard@1` contract for it. The adapter
+is built from this repository, and its image is published from every commit on
+`main` and from the release train's tag.
 
 The guard runs no control server, so nothing answers whether its tunnel is up. The
 adapter runs inside the guard's network namespace (`network = { fronted = true }`),
@@ -27,16 +29,24 @@ seconds, WireGuard's reject-after time of 180 seconds, the persistent keepalive 
 | `wireguard:endpoint` | `WG_ENDPOINT` | The peer's address and port: `203.0.113.7:51820`, or `[2001:db8::7]:51820` |
 | `wireguard:dns` | `WG_DNS` | The resolvers to ask, through the tunnel |
 | `wireguard:allowed-ips` | `WG_ALLOWED_IPS` | What goes through the tunnel; everything, `0.0.0.0/0, ::/0`, unless it says otherwise |
+| `wireguard:preshared` | `WG_PRESHARED` | `on` where your provider gave you a preshared key; `off`, the default, otherwise |
 | secret `private-key` | `WG_PRIVATE_KEY` | This end's private key |
-| secret `preshared-key` | `WG_PRESHARED_KEY` | The key shared with the peer, where it asks for one |
+| secret `preshared-key` | `WG_PRESHARED_KEY` | The key shared with the peer, asked for only while `wireguard:preshared` is `on` |
 
 The endpoint is an address, never a host name: looking a name up would leave
 outside the tunnel. Where your provider gives a name, look it up yourself and
 enter the address it answers with.
 
-linuxserver.io's image reads none of these: it brings up a tunnel only from the
-configuration files it finds as it starts, so as pinned here no tunnel comes up
-and the adapter answers that it is not up.
+A preshared key is a second secret some providers give beside the peer's public
+key, held by both ends. Leave `wireguard:preshared` off unless your provider gave
+you one. The image does not read `WG_PRESHARED`: it only decides whether the key
+is asked for.
+
+The image refuses everything leaving the guard's network namespace but through
+the tunnel before it brings the tunnel up, and keeps refusing it where the tunnel
+fails or goes away, so nothing routed through the guard leaves outside it. Where
+something it needs is missing or not in the shape expected, it writes no tunnel,
+says which, and the kill switch stays.
 
 ## What is here
 

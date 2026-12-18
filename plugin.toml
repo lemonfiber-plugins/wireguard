@@ -5,7 +5,7 @@ schema_version = 1
 id          = "wireguard"
 name        = "WireGuard"
 version     = "0.19.2"
-description = "Routes torrent traffic through your own WireGuard tunnel"
+description = "Routes torrent traffic through your own WireGuard tunnel and blocks it if the tunnel drops"
 without_it  = "Your home IP is visible to every peer"
 upstream    = "https://www.wireguard.com"
 license     = "GPL-2.0-only"
@@ -14,14 +14,15 @@ forms       = ["dl", "hunt", "tv", "movies", "music", "books", "auto", "full"]
 [[service]]
 id          = "wireguard"
 name        = "WireGuard"
-image       = "lscr.io/linuxserver/wireguard"
-digest      = "sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b"
-tag         = "1.0.20260223-r0-ls134"
+image       = "ghcr.io/lemonfiber/wireguard"
+digest      = "sha256:3537052f5b66816838a8a931e5e76914a45c3c3f0708c5ccf3bd1a742a646818"
+tag         = "main-b104d6fd95e0"
+built_on    = { image = "lscr.io/linuxserver/wireguard", release = "1.0.20260223-r0-ls134" }
 health      = { kind = "container", timeout_s = 60 }
 criticality = "critical"
 memory_mib  = 50
 reaches     = "the WireGuard peer you name, and only through its address"
-asks_for    = "Dials the WireGuard tunnel everything torrent-shaped is routed through. Its endpoint is an address and port, never a host name: looking a name up would leave outside the tunnel. Where your provider gives a name, look it up yourself and enter the address it answers with."
+asks_for    = "Dials the WireGuard tunnel everything torrent-shaped is routed through. Its endpoint is an address and port, never a host name: looking a name up would leave outside the tunnel. Where your provider gives a name, look it up yourself and enter the address it answers with. A preshared key is a second secret some providers give beside the peer's public key, which both ends hold; it is asked for only once you turn wireguard:preshared on, so leave it off unless your provider gave you one."
 shape       = "egress-guard"
 config_path = "/config"
 
@@ -32,6 +33,7 @@ WG_ENDPOINT        = { setting = "wireguard:endpoint", default = "", recorded_wi
 WG_DNS             = { setting = "wireguard:dns", default = "", recorded_with = "10.64.0.1" }
 WG_ALLOWED_IPS     = { setting = "wireguard:allowed-ips", default = "0.0.0.0/0, ::/0" }
 WG_PRIVATE_KEY     = { secret = "private-key" }
+WG_PRESHARED       = { setting = "wireguard:preshared", default = "off", one_of = ["off", "on"] }
 WG_PRESHARED_KEY   = { secret = "preshared-key" }
 
 [[service]]
@@ -62,20 +64,23 @@ id            = "preshared-key"
 of            = "wireguard"
 why           = "Dial a peer that asks for the key it shares with this machine beside its own"
 recorded_with = "minted"
+needs         = { "wireguard:preshared" = ["on"] }
 
 [[proof]]
 id      = "wireguard.tools"
 service = "wireguard"
-title   = "linuxserver.io's init starts the image and hands over to its own WireGuard tools"
+title   = "The init sets the kill switch, starts the image and hands over to its own WireGuard tools"
 run     = { args = ["sh", "-c", "wg --version"] }
 expect  = { exit = 0, stdout_starts_with = "[migrations] started\n" }
 fixture = "recordings/wireguard/tools.json"
 why     = """
-The image starts through linuxserver.io's init, which looks for a tunnel's
-configuration, brings up what it finds and only then runs what it is handed. A
-run is made in the container lemonfiber makes for the guard, under its posture
-and with what the egress guard's shape grants, so it exits 0 only where that
-init gets through its start and the image's own `wg` answers. The init writes
-first, so the recording keeps its first line, and the tools' release follows
-in the recording.
+The image starts through linuxserver.io's init. Before anything else it refuses
+everything leaving but through the tunnel, then writes the tunnel from the
+`WG_*` it is handed, brings up what it wrote and only then runs what it is
+handed. A run is made in the container lemonfiber makes for the guard, under
+its posture, with what the egress guard's shape grants and no network, so it
+exits 0 only where that init gets through its start and the image's own `wg`
+answers. The init writes first, so the proof asserts its first line; the
+recording keeps the first KiB of what was printed, which the init's opening
+lines fill.
 """

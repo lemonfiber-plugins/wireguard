@@ -16,9 +16,10 @@ namespace (`network = { fronted = true }`) and reads the tunnel's interface ther
 (`ARCH-R920`). The adapter is the Rust crate at the root, built on
 `lemonfiber-adapter-kit` from the core at the commit `Cargo.toml` pins, into the
 image the `Dockerfile` builds. `release.yml` publishes that image from every
-commit on `main` and from the train's tag. `plugin.toml` runs linuxserver.io's
-WireGuard image as the guard, with the egress guard's shape, and the adapter
-inside it at the digest its last published image has. The
+commit on `main` and from the train's tag. `plugin.toml` runs
+`ghcr.io/lemonfiber/wireguard`, built by `lemonfiber/lemonfiber-wireguard`, as
+the guard, with the egress guard's shape, and the adapter inside it at the
+digest its last published image has. The
 [bundle contract](https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/bundle.md)
 says how the catalogue pins this repository and how lemonfiber carries it.
 
