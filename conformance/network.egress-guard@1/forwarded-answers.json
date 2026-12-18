@@ -1,0 +1,10 @@
+{
+  "recorded_from": "lscr.io/linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b",
+  "note": "The port forwarded through the tunnel, asked under the key lemonfiber minted: the guard forwards none, so the adapter answers none. Taken with the stand-ins the manifest declares for WG_ADDRESS, WG_DNS, WG_ENDPOINT, WG_PEER_PUBLIC_KEY, WG_PRESHARED_KEY, WG_PRIVATE_KEY, never with an operator's value.",
+  "request": {"method": "POST", "path": "/lemonfiber/network.egress-guard/v1/forwarded", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_starts_with": "null"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "recorded_from": "lscr.io/linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b",
+  "note": "Securing the guard's control, asked under the key lemonfiber minted: the guard runs no control server to hold to a key, so the adapter answers at once. Taken with the stand-ins the manifest declares for WG_ADDRESS, WG_DNS, WG_ENDPOINT, WG_PEER_PUBLIC_KEY, WG_PRESHARED_KEY, WG_PRIVATE_KEY, never with an operator's value.",
+  "request": {"method": "POST", "path": "/lemonfiber/network.egress-guard/v1/secure", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_starts_with": "null"
+  }
+}
