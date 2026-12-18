@@ -1,6 +1,6 @@
 {
-  "recorded_from": "lscr.io/linuxserver/wireguard@sha256:8788ed1dbd7987b8bd2bf099bc0b5fe575d6ed3182001ffd9f8bd04b99911f0b",
-  "note": "Whether the tunnel is up, asked of the adapter under the key lemonfiber minted, from inside the guard's network namespace. linuxserver.io's image reads no WG_* variable and finds no tunnel configuration, so it brings up no `wg0`, and the adapter answers that the tunnel is not up. Taken with the stand-ins the manifest declares for WG_ADDRESS, WG_DNS, WG_ENDPOINT, WG_PEER_PUBLIC_KEY, WG_PRESHARED_KEY, WG_PRIVATE_KEY, never with an operator's value.",
+  "recorded_from": "ghcr.io/lemonfiber/wireguard@sha256:3537052f5b66816838a8a931e5e76914a45c3c3f0708c5ccf3bd1a742a646818",
+  "note": "Whether the tunnel is up, asked of the adapter under the key lemonfiber minted, from inside the guard's network namespace. The endpoint's stand-in is a documentation address no peer answers at, so nothing is received through the tunnel and the adapter answers that it is not up. Taken with the stand-ins the manifest declares for WG_ADDRESS, WG_DNS, WG_ENDPOINT, WG_PEER_PUBLIC_KEY, WG_PRESHARED_KEY, WG_PRIVATE_KEY, never with an operator's value.",
   "request": {"method": "POST", "path": "/lemonfiber/network.egress-guard/v1/up", "accept": "application/json"},
   "response": {
     "status": 200,
