@@ -15,9 +15,9 @@ path = "src/main.rs"
 
 [dependencies]
 async-trait = "0.1"
-lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev = "bcbb465dbc7e5c48d123e1d37bf7a77998b9cf31" }
-lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "bcbb465dbc7e5c48d123e1d37bf7a77998b9cf31" }
-lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "bcbb465dbc7e5c48d123e1d37bf7a77998b9cf31" }
+lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev = "d3bfa03005c6e491c5f12cb95f8fa848feda42a1" }
+lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "d3bfa03005c6e491c5f12cb95f8fa848feda42a1" }
+lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "d3bfa03005c6e491c5f12cb95f8fa848feda42a1" }
 reqwest = { version = "0.13", default-features = false }
 tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "time"] }
 
@@ -29,7 +29,7 @@ serde_json = "1"
 toml = "1.1"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
-lemonfiber-plugin = { git = "https://github.com/lemonfiber/lemonfiber", rev = "bcbb465dbc7e5c48d123e1d37bf7a77998b9cf31" }
+lemonfiber-plugin = { git = "https://github.com/lemonfiber/lemonfiber", rev = "d3bfa03005c6e491c5f12cb95f8fa848feda42a1" }
 
 [lints.rust]
 unsafe_code = "forbid"

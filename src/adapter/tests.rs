@@ -6,7 +6,7 @@ use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use lemonfiber_contract::capabilities::network::egress;
 use tower::ServiceExt as _;
 
-use super::{about, kit, DIGEST, RELEASE, UPSTREAM};
+use super::{about, kit, release, RELEASES, UPSTREAM};
 use crate::wireguard::WireGuard;
 
 fn path(operation: &str) -> String {
@@ -45,7 +45,7 @@ async fn answered(path: &str, key: Option<&str>) -> (StatusCode, Vec<u8>) {
 }
 
 #[test]
-fn it_speaks_the_egress_guard_contract_and_names_the_release_its_recordings_were_taken_from() {
+fn it_speaks_the_egress_guard_contract_and_names_the_releases_its_recordings_were_taken_from() {
     let said = about();
     assert_eq!(said.speaks, ["network.egress-guard@1"]);
     assert_eq!(said.upstream, UPSTREAM);
@@ -54,7 +54,16 @@ fn it_speaks_the_egress_guard_contract_and_names_the_release_its_recordings_were
             .iter()
             .map(|release| (release.version.as_str(), release.digest.as_str()))
             .collect::<Vec<_>>(),
-        [(RELEASE, DIGEST)]
+        RELEASES
+    );
+}
+
+#[test]
+fn a_release_is_its_tag_and_the_digest_beside_it() {
+    let said = release(&("1.0.20260223-r0-ls134", "sha256:8788"));
+    assert_eq!(
+        (said.version.as_str(), said.digest.as_str()),
+        ("1.0.20260223-r0-ls134", "sha256:8788")
     );
 }
 

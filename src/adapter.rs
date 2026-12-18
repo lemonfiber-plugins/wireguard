@@ -13,7 +13,7 @@ pub const UPSTREAM: &str = "WireGuard";
 
 include!(concat!(env!("OUT_DIR"), "/fronted.rs"));
 
-/// What this adapter says it is: the contract it speaks and the release it supports.
+/// What this adapter says it is: the contract it speaks and the releases it supports.
 #[must_use]
 pub fn about() -> About {
     About {
@@ -22,10 +22,15 @@ pub fn about() -> About {
             egress::MAJOR,
         )],
         upstream: UPSTREAM.to_owned(),
-        releases: vec![Release {
-            version: RELEASE.to_owned(),
-            digest: DIGEST.to_owned(),
-        }],
+        releases: RELEASES.iter().map(release).collect(),
+    }
+}
+
+/// One release the adapter supports, from its tag and digest.
+fn release(&(version, digest): &(&str, &str)) -> Release {
+    Release {
+        version: version.to_owned(),
+        digest: digest.to_owned(),
     }
 }
 

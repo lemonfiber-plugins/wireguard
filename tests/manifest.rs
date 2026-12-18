@@ -2,16 +2,21 @@
 
 use toml::{Table, Value};
 
+/// What the core says of a capability in `[requires]` it does not offer a plugin, which
+/// the plugin verdict reports and does not fail on, since `targets.toml` claims no install.
+const UNOFFERED: &str = "is not something this build offers a plugin";
+
 fn manifest() -> String {
     std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/plugin.toml")).unwrap_or_default()
 }
 
 #[test]
-fn the_pinned_core_refuses_nothing_in_the_manifest() {
+fn the_pinned_core_refuses_nothing_in_the_manifest_the_plugin_verdict_fails_on() {
     let read: Result<lemonfiber_plugin::Manifest, _> = toml::from_str(&manifest());
     let refused: Vec<String> = match read {
         Ok(manifest) => lemonfiber_plugin::refusals(&manifest, &[])
             .into_iter()
+            .filter(|violation| !violation.message.contains(UNOFFERED))
             .map(|violation| format!("{}: {}", violation.location, violation.message))
             .collect(),
         Err(why) => vec![why.to_string()],
@@ -19,28 +24,27 @@ fn the_pinned_core_refuses_nothing_in_the_manifest() {
     assert!(refused.is_empty(), "{refused:#?}");
 }
 
-/// The digest of the image the service of the plugin's own id runs, which the adapter
-/// fronts.
-fn own_digest(manifest: &Table) -> Option<String> {
-    let id = manifest.get("plugin")?.get("id")?.as_str()?;
-    manifest
-        .get("service")?
-        .as_array()?
+/// The tag and digest of the service an adapter service fronts, or none where no
+/// service fronts another.
+fn fronted(manifest: &Table) -> Option<(String, String)> {
+    let services = manifest.get("service")?.as_array()?;
+    let id = services
         .iter()
-        .find(|service| service.get("id").and_then(Value::as_str) == Some(id))?
-        .get("digest")?
-        .as_str()
-        .map(str::to_owned)
+        .find_map(|service| service.get("fronts").and_then(Value::as_str))?;
+    let pinned = services
+        .iter()
+        .find(|service| service.get("id").and_then(Value::as_str) == Some(id))?;
+    let text = |key: &str| pinned.get(key).and_then(Value::as_str).map(str::to_owned);
+    Some((text("tag")?, text("digest")?))
 }
 
 #[test]
-fn the_adapter_names_the_image_of_the_guard_it_fronts() {
-    let named: Vec<String> = wireguard_adapter::adapter::about()
+fn the_adapter_names_the_release_of_the_service_it_fronts_and_nothing_else() {
+    let named: Vec<(String, String)> = wireguard_adapter::adapter::about()
         .releases
         .into_iter()
-        .map(|release| release.digest)
+        .map(|release| (release.version, release.digest))
         .collect();
-    let own = own_digest(&manifest().parse().unwrap_or_default());
-    assert_eq!(own.as_deref(), Some(wireguard_adapter::adapter::DIGEST));
-    assert_eq!(named, own.into_iter().collect::<Vec<_>>());
+    let fronted = fronted(&manifest().parse().unwrap_or_default());
+    assert_eq!(named, fronted.into_iter().collect::<Vec<_>>());
 }

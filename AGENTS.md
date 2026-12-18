@@ -16,8 +16,9 @@ namespace (`network = { fronted = true }`) and reads the tunnel's interface ther
 (`ARCH-R920`). The adapter is the Rust crate at the root, built on
 `lemonfiber-adapter-kit` from the core at the commit `Cargo.toml` pins, into the
 image the `Dockerfile` builds. `release.yml` publishes that image from every
-commit on `main` and from the train's tag. `plugin.toml` runs WireGuard alone,
-from linuxserver.io's image by digest, and does not run the adapter yet. The
+commit on `main` and from the train's tag. `plugin.toml`, `fixtures/` and
+`proofs.json` are the template's Kavita plugin and its proofs; neither the
+guard nor the adapter is in the manifest. The
 [bundle contract](https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/bundle.md)
 says how the catalogue pins this repository and how lemonfiber carries it.
 
@@ -25,9 +26,9 @@ says how the catalogue pins this repository and how lemonfiber carries it.
 
 - **The plugin id is the service's id** (`ARCH-R266`). The container, the
   configuration directory, the settings and the journal keep their names.
-- **The guard is the service `wireguard`.** It speaks no contract. The adapter,
-  once `plugin.toml` runs it, fronts it from inside its network namespace,
-  publishes nothing itself and holds no privilege.
+- **The guard is the service `wireguard`.** It speaks no contract. The adapter
+  fronts it from inside its network namespace, publishes nothing itself and holds
+  no privilege.
 - **`up` is the tunnel's interface, read in the guard's namespace.** It is `true`
   only where `wg0` is listed in `/proc/net/dev` and the bytes it received grew
   within the last 210 seconds: WireGuard's reject-after time of 180, the
@@ -42,6 +43,7 @@ says how the catalogue pins this repository and how lemonfiber carries it.
   `Cargo.toml` are the core's.
 - **The core's crates move with the train.** The `rev` in `Cargo.toml` is the
   core commit `targets.toml` names, the same for every `lemonfiber-*` crate.
-- **Moving the guard's digest** moves its `tag` with it in the same change
-  (`build.rs` reads `RELEASE` and `DIGEST` from `plugin.toml`, their one home,
-  off the service of the plugin's id).
+- **The adapter's releases are read from `plugin.toml`**, their one home:
+  `build.rs` writes `RELEASES` from the `tag` and `digest` of the service an
+  adapter service `fronts`, and none where no service fronts another. Moving the
+  guard's digest moves its `tag` with it in the same change.
