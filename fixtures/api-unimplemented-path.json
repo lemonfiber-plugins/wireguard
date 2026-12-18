@@ -1,16 +1,10 @@
 {
   "recorded_from": "docker.io/jvmilazz0/kavita@sha256:b9c671586db2a6a688da3cb4b45f1319cca33b01e6e760c8bf3c19d60101bdf2",
   "note": "A path this service does not implement. It answers 200 with the single-page app, which is why a proof about this service must assert a body and never a status.",
-  "request": {
-    "method": "GET",
-    "path": "/api/not-a-real-path"
-  },
+  "request": {"method": "GET", "path": "/api/not-a-real-path"},
   "response": {
     "status": 200,
-    "headers": {
-      "content-type": "text/HTML"
-    },
-    "json": null,
-    "body_starts_with": "﻿<!doctype html>\n<html lang=\"en\" role=\"main\" data-beasties-c"
+    "headers": {"content-type": "text/HTML"},
+    "body_starts_with": "﻿<!doctype html>\n<html lang=\"en\" role=\"main\" data-beasties-container>\n<head>\n  <meta charset=\"utf-8\">\n  <title>Kavita</title>\n  <base href=\"/\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"assets/icons/apple-touch-icon.png\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"assets/icons/favicon-32x32.png\">\n  <link rel=\"icon\" type=\"image/png\" sizes=\"16x16\" href=\"assets/icons/favicon-16x16.png\">\n  <link rel=\"manifest\" href=\"site.webmanifest\">\n  <link rel=\"shortcut icon\" href=\"assets/icons/favicon.ico\">\n  <meta name=\"msapplication-TileColor\" content=\"#4ac694\">\n  <meta name=\"msapplication-config\" content=\"assets/icons/browserconfig.xml\">\n  <meta name=\"theme-color\" content=\"#000000\">\n  <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"#000000\">\n  <!-- Don't allow indexing from Bots -->\n  <meta name=\"robots\" content=\"noindex,nofollow\">\n  <meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n  <meta name=\"mobile-web-a"
   }
 }
