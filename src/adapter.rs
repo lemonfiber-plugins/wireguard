@@ -26,7 +26,7 @@ pub fn about() -> About {
     }
 }
 
-/// One release the adapter supports, from its tag and digest.
+/// One release the adapter supports, from its release and digest.
 fn release(&(version, digest): &(&str, &str)) -> Release {
     Release {
         version: version.to_owned(),

@@ -1,6 +1,7 @@
 //! The releases of the image the adapter fronts, read from `plugin.toml`, the one place
 //! they are pinned: the release and digest of the service an adapter service `fronts`,
-//! or none where no service of the manifest fronts another.
+//! or none where no service of the manifest fronts another. The release is the one the
+//! image is built on where it names one in `built_on`, and its tag otherwise.
 
 use std::error::Error;
 use std::path::Path;
@@ -35,7 +36,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             .and_then(toml::Value::as_str)
             .ok_or_else(|| format!("plugin.toml pins no digest for {fronted}"))?;
         let tag = pinned
-            .get("tag")
+            .get("built_on")
+            .and_then(|built_on| built_on.get("release"))
+            .or_else(|| pinned.get("tag"))
             .and_then(toml::Value::as_str)
             .ok_or_else(|| format!("plugin.toml tags no release for {fronted}"))?;
         release = format!("({tag:?}, {digest:?})");
@@ -43,7 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     std::fs::write(
         Path::new(&std::env::var("OUT_DIR")?).join(WRITTEN),
         format!(
-            "/// Each release of the image the adapter fronts, as `plugin.toml` tags it, with the digest its recordings were taken from.\npub const RELEASES: &[(&str, &str)] = &[{release}];\n"
+            "/// Each release of the image the adapter fronts, as `plugin.toml` names the release it is built on or tags it, with the digest its recordings were taken from.\npub const RELEASES: &[(&str, &str)] = &[{release}];\n"
         ),
     )?;
     Ok(())

@@ -19,8 +19,9 @@ fn the_pinned_core_refuses_nothing_in_the_manifest() {
     assert!(refused.is_empty(), "{refused:#?}");
 }
 
-/// The tag and digest of the service an adapter service fronts, or none where no
-/// service fronts another.
+/// The release and digest of the service an adapter service fronts, the release its image
+/// is built on where it names one and its tag otherwise, or none where no service fronts
+/// another.
 fn fronted(manifest: &Table) -> Option<(String, String)> {
     let services = manifest.get("service")?.as_array()?;
     let id = services
@@ -30,7 +31,12 @@ fn fronted(manifest: &Table) -> Option<(String, String)> {
         .iter()
         .find(|service| service.get("id").and_then(Value::as_str) == Some(id))?;
     let text = |key: &str| pinned.get(key).and_then(Value::as_str).map(str::to_owned);
-    Some((text("tag")?, text("digest")?))
+    let built_on = pinned
+        .get("built_on")
+        .and_then(|built_on| built_on.get("release"))
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    Some((built_on.or_else(|| text("tag"))?, text("digest")?))
 }
 
 #[test]
