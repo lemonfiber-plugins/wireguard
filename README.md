@@ -55,6 +55,7 @@ says which, and the kill switch stays.
 | `plugin.toml` | The guard and the adapter in front of it |
 | `recordings/`, `conformance/` | What the guard and the adapter answered, recorded |
 | `Cargo.toml`, `src/` | The adapter, built on `lemonfiber-adapter-kit` |
+| `tests/` | What holds the recordings to the judge the core reads them with, the manifest to the pinned core, and the core crates to the commit `targets.toml` names |
 | `Dockerfile` | The adapter's image |
 | `targets.toml` | The lemonfiber its checks run against |
 | `proofs.json` | What those checks said, committed |
