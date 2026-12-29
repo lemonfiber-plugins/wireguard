@@ -1,5 +1,5 @@
 {
-  "recorded_from": "ghcr.io/lemonfiber/wireguard@sha256:3537052f5b66816838a8a931e5e76914a45c3c3f0708c5ccf3bd1a742a646818",
+  "recorded_from": "ghcr.io/lemonfiber/wireguard@sha256:aaf52a2ae2af300d2ced488716c7f3fd12548a3de3c706a03798a643e74135e4",
   "note": "The image's own `wg`, run through linuxserver.io's init in the container lemonfiber makes for the guard, with what the egress guard's shape grants and no network. The init writes its start first, sets the kill switch, brings up no tunnel with no network to reach the peer through, then hands over to `wg`, which exits 0; the first 1 KiB of output is kept, which holds the init's opening lines.",
   "run": {
     "args": ["sh", "-c", "wg --version"]
