@@ -15,8 +15,8 @@ forms       = ["dl", "hunt", "tv", "movies", "music", "books", "auto", "full"]
 id          = "wireguard"
 name        = "WireGuard"
 image       = "ghcr.io/lemonfiber/wireguard"
-digest      = "sha256:3537052f5b66816838a8a931e5e76914a45c3c3f0708c5ccf3bd1a742a646818"
-tag         = "main-b104d6fd95e0"
+digest      = "sha256:aaf52a2ae2af300d2ced488716c7f3fd12548a3de3c706a03798a643e74135e4"
+tag         = "main-8799a0cd4645"
 built_on    = { image = "lscr.io/linuxserver/wireguard", release = "1.0.20260223-r0-ls134" }
 health      = { kind = "container", timeout_s = 60 }
 criticality = "critical"
