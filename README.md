@@ -48,6 +48,11 @@ fails or goes away, so nothing routed through the guard leaves outside it. Where
 something it needs is missing or not in the shape expected, it writes no tunnel,
 says which, and the kill switch stays.
 
+The manifest names `/etc/lemonfiber/last-rules` as the file the image runs after its
+own rules. lemonfiber writes it and starts the guard's network closed: until those
+rules have run, no packet from that network lives beyond this machine, whatever else
+runs in it.
+
 ## What is here
 
 | Path | What it is |
