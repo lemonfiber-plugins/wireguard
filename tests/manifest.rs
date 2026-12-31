@@ -68,3 +68,38 @@ fn the_adapter_stands_in_the_network_of_the_guard_it_fronts() {
         .collect();
     assert_eq!(standing, [("wireguard-adapter".to_owned(), true)]);
 }
+
+/// Each secret the manifest declares that `service` is handed, in its environment or as the
+/// credential of what it fronts.
+fn handed(manifest: &Table, service: &str) -> Vec<String> {
+    let declared: Vec<&str> = manifest
+        .get("secret")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|secret| secret.get("id")?.as_str())
+        .collect();
+    let written = manifest
+        .get("service")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|one| one.get("id").and_then(Value::as_str) == Some(service))
+        .map(ToString::to_string)
+        .unwrap_or_default();
+    declared
+        .into_iter()
+        .filter(|id| written.contains(&format!("secret = \"{id}\"")))
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn the_adapter_is_handed_no_secret_and_the_guard_both() {
+    let manifest: Table = manifest().parse().unwrap_or_default();
+    assert_eq!(handed(&manifest, "wireguard-adapter"), Vec::<String>::new());
+    assert_eq!(
+        handed(&manifest, "wireguard"),
+        ["private-key", "preshared-key"]
+    );
+}
