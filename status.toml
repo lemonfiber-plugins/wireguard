@@ -1,11 +1,13 @@
 # What this repository implements, one row per requirement (OPS-R74).
 #
-# `done` means the requirement is met in full by what is here, `partial` that this
-# repository holds its part and the rest lives elsewhere, `open` that nothing here
-# meets it yet. The release gate and the no-stubs gate read this file; a pull
-# request that changes whether a requirement is met changes its row.
+# `done` means this repository's share of the requirement is finished, `partial` that
+# its share is started and not finished, `open` that nothing here meets it yet. A
+# requirement is met only where a searched repository records it `done` and none
+# records it `partial` or `open` (ADR-0065). The release gate and the no-stubs gate
+# read this file; a pull request that changes whether a requirement is met changes its
+# row.
 
 requirement = [
-  { id = "ARCH-R920", state = "partial" },
+  { id = "ARCH-R920", state = "done", evidence = ["src/wireguard.rs", "src/wireguard/tests.rs::the_tunnel_is_up_while_its_received_bytes_grew_within_the_window", "src/wireguard/tests.rs::bytes_that_grew_between_two_readings_count_from_the_first_of_them", "src/wireguard/tests.rs::a_tunnel_with_no_interface_is_down", "tests/manifest.rs::the_adapter_stands_in_the_network_of_the_guard_it_fronts"] },
   { id = "ARCH-R988", state = "done", evidence = ["tests/conformance.rs::every_case_the_manifest_declares_passes_the_judge_the_core_reads_recordings_with", "tests/conformance.rs::the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it"] },
 ]

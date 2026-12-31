@@ -7,11 +7,11 @@
 //! a live peer adds received bytes even to an idle tunnel.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use lemonfiber_ports::service::{Applied, Failure, Tunnelling};
+use tokio::sync::Mutex;
 
 /// What every failure is blamed on.
 pub const SERVICE: &str = "wireguard";
@@ -33,10 +33,12 @@ pub const SAMPLED: Duration = Duration::from_secs(5);
 /// The received-bytes counter of `/proc/net/dev`, the first after the interface's name.
 const RECEIVED: usize = 0;
 
-/// The tunnel's received bytes as last read, and when they last grew.
+/// The tunnel's received bytes as last read, when that was, and the last reading they are
+/// known to have grown after.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Seen {
     received: u64,
+    read: Instant,
     grew: Option<Instant>,
 }
 
@@ -56,19 +58,20 @@ impl WireGuard {
         }
     }
 
-    /// Read the tunnel's received bytes now and say whether it is up at `now`.
+    /// Read the tunnel's received bytes now and say whether it is up at `now`, one reading
+    /// at a time, so none is held to a later one.
     ///
     /// # Errors
     ///
     /// Returns [`Failure::Unavailable`] where the interface list cannot be read.
     pub async fn sample(&self, now: Instant) -> Result<bool, Failure> {
+        let mut seen = self.seen.lock().await;
         let listed = tokio::fs::read_to_string(&self.devices)
             .await
             .map_err(|_| Failure::Unavailable {
                 service: SERVICE.to_owned(),
             })?;
         let received = received(&listed, INTERFACE);
-        let mut seen = self.seen.lock().unwrap_or_else(PoisonError::into_inner);
         *seen = observed(*seen, received, now);
         Ok(up(*seen, now))
     }
@@ -101,15 +104,20 @@ fn received(listed: &str, interface: &str) -> Option<u64> {
 /// What is known after reading `received` at `now`, where `seen` was known before.
 ///
 /// A counter first read, or read lower than before because the interface was made anew,
-/// says nothing of when it last grew.
+/// says nothing of when it last grew. One that grew did so after the reading before, which
+/// is the moment held, so the tunnel is never said up past [`WINDOW`].
 fn observed(seen: Option<Seen>, received: Option<u64>, now: Instant) -> Option<Seen> {
     let received = received?;
     let grew = match seen {
-        Some(before) if received > before.received => Some(now),
+        Some(before) if received > before.received => Some(before.read),
         Some(before) if received == before.received => before.grew,
         _ => None,
     };
-    Some(Seen { received, grew })
+    Some(Seen {
+        received,
+        read: now,
+        grew,
+    })
 }
 
 /// Whether the tunnel is up at `now`: its received bytes grew within [`WINDOW`].

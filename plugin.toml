@@ -15,6 +15,9 @@ forms       = ["dl", "hunt", "tv", "movies", "music", "books", "auto", "full"]
 id          = "wireguard"
 name        = "WireGuard"
 image       = "ghcr.io/lemonfiber/wireguard"
+# This image writes the keepalive ARCH-R920 asks of the guard. Shown at the commit the tag
+# names by lemonfiber/lemonfiber-wireguard's `tunnel` run 52418435999, "the keepalive is 25
+# seconds". A new pin names the run of its own commit here.
 digest      = "sha256:aaf52a2ae2af300d2ced488716c7f3fd12548a3de3c706a03798a643e74135e4"
 tag         = "main-8799a0cd4645"
 built_on    = { image = "lscr.io/linuxserver/wireguard", release = "1.0.20260223-r0-ls134" }

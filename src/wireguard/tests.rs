@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use lemonfiber_ports::service::{Applied, Failure, Tunnelling};
 
-use super::{observed, received, up, Seen, WireGuard, INTERFACE, WINDOW};
+use super::{observed, received, up, Seen, WireGuard, INTERFACE, SAMPLED, WINDOW};
 
 const LISTED: &str = "Inter-|   Receive                                                |  Transmit
  face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
@@ -37,6 +37,7 @@ fn a_counter_read_first_says_nothing_of_when_it_grew() {
         seen,
         Some(Seen {
             received: 1480,
+            read: now,
             grew: None
         })
     );
@@ -55,6 +56,16 @@ fn the_tunnel_is_up_while_its_received_bytes_grew_within_the_window() {
 }
 
 #[test]
+fn bytes_that_grew_between_two_readings_count_from_the_first_of_them() {
+    let first = Instant::now();
+    let second = first + SAMPLED;
+    let grown = observed(observed(None, Some(1480), first), Some(1512), second);
+    let still = observed(grown, Some(1512), first + WINDOW);
+    assert!(up(still, first + WINDOW));
+    assert!(!up(still, first + WINDOW + Duration::from_secs(1)));
+}
+
+#[test]
 fn an_interface_gone_or_made_anew_forgets_when_it_grew() {
     let then = Instant::now();
     let grown = observed(observed(None, Some(1480), then), Some(1512), then);
@@ -64,6 +75,7 @@ fn an_interface_gone_or_made_anew_forgets_when_it_grew() {
         anew,
         Some(Seen {
             received: 32,
+            read: then,
             grew: None
         })
     );

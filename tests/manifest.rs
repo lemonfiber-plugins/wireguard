@@ -49,3 +49,22 @@ fn the_adapter_names_the_release_of_the_service_it_fronts_and_nothing_else() {
     let fronted = fronted(&manifest().parse().unwrap_or_default());
     assert_eq!(named, fronted.into_iter().collect::<Vec<_>>());
 }
+
+#[test]
+fn the_adapter_stands_in_the_network_of_the_guard_it_fronts() {
+    let read: Result<lemonfiber_plugin::Manifest, _> = toml::from_str(&manifest());
+    let standing: Vec<(String, bool)> = read
+        .map(|manifest| manifest.services)
+        .unwrap_or_default()
+        .iter()
+        .filter(|service| service.fronts.as_deref() == Some("wireguard"))
+        .map(|service| {
+            let fronted = service
+                .network
+                .as_ref()
+                .is_some_and(|network| network.fronted);
+            (service.id.clone(), fronted)
+        })
+        .collect();
+    assert_eq!(standing, [("wireguard-adapter".to_owned(), true)]);
+}

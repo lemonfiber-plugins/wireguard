@@ -19,7 +19,7 @@ lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev
 lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "40276df1bf7b7b35db7055c8a9e5ca4a3f33619d" }
 lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "40276df1bf7b7b35db7055c8a9e5ca4a3f33619d" }
 reqwest = { version = "0.13", default-features = false }
-tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "time"] }
+tokio = { version = "1", features = ["fs", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 
 [build-dependencies]
 toml = "1.1"
