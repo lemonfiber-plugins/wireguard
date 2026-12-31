@@ -3,8 +3,9 @@
 use std::sync::Arc;
 
 use lemonfiber_adapter_kit::Kit;
-use lemonfiber_contract::adapter::{About, Release};
+use lemonfiber_contract::adapter::{About, Release, Statement};
 use lemonfiber_contract::capabilities::network::egress;
+use lemonfiber_contract::Spoken;
 
 use crate::wireguard::WireGuard;
 
@@ -13,17 +14,25 @@ pub const UPSTREAM: &str = "WireGuard";
 
 include!(concat!(env!("OUT_DIR"), "/fronted.rs"));
 
-/// What this adapter says it is: the contract it speaks and the releases it supports.
-#[must_use]
-pub fn about() -> About {
-    About {
-        speaks: vec![lemonfiber_contract::spoken(
-            egress::CAPABILITY,
-            egress::MAJOR,
-        )],
-        upstream: UPSTREAM.to_owned(),
+/// The minor of `network.egress-guard` this adapter knows every operation and field up to.
+const EGRESS_GUARD_MINOR: u32 = 0;
+
+/// Each contract this adapter speaks, offering every operation of it.
+const SPEAKS: &[Spoken] = &[egress::speaking(EGRESS_GUARD_MINOR)];
+
+/// What this adapter states of itself: what it speaks and offers, and the releases it supports.
+fn statement() -> Statement {
+    Statement {
+        speaks: SPEAKS,
+        upstream: UPSTREAM,
         releases: RELEASES.iter().map(release).collect(),
     }
+}
+
+/// What this adapter says it is.
+#[must_use]
+pub fn about() -> About {
+    statement().about()
 }
 
 /// One release the adapter supports, from its release and digest.
@@ -37,7 +46,7 @@ fn release(&(version, digest): &(&str, &str)) -> Release {
 /// The contract, served from `guard` under `key`.
 #[must_use]
 pub fn kit(key: String, guard: Arc<WireGuard>) -> Kit {
-    Kit::new(key, about()).serving(egress::served(guard))
+    Kit::new(key, statement()).serving(egress::served(guard))
 }
 
 #[cfg(test)]

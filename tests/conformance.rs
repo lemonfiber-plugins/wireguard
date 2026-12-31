@@ -21,7 +21,7 @@ fn the_adapter_says_it_speaks_each_contract_exactly_as_the_manifest_names_it() {
         lemonfiber_plugin::conformance::unsaid(
             &root(),
             "wireguard-adapter",
-            &wireguard_adapter::adapter::about().speaks
+            &wireguard_adapter::adapter::about()
         ),
         Vec::<String>::new()
     );

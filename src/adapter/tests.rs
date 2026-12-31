@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
+use lemonfiber_adapter_kit::testing::unborne;
 use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use lemonfiber_contract::capabilities::network::egress;
 use tower::ServiceExt as _;
@@ -42,6 +43,16 @@ async fn answered(path: &str, key: Option<&str>) -> (StatusCode, Vec<u8>) {
         .map(|bytes| bytes.to_vec())
         .unwrap_or_default();
     (status, bytes)
+}
+
+#[tokio::test]
+async fn it_answers_every_operation_it_says_it_offers_and_no_other() {
+    let guard = Arc::new(WireGuard::new(&listed()));
+
+    assert_eq!(
+        unborne(&kit(a_key(), guard), &[]).await,
+        Vec::<String>::new()
+    );
 }
 
 #[test]

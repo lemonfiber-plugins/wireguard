@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/d59a0cad1ca40e2e1098f3d313eea7637fe06d41/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/40276df1bf7b7b35db7055c8a9e5ca4a3f33619d/contract/plugin-manifest.schema.json
 schema_version = 1
 
 [plugin]
@@ -54,6 +54,13 @@ fronts        = "wireguard"
 provides      = ["network.egress-guard"]
 posture       = "confined"
 network       = { fronted = true }
+
+[service.offers."network.egress-guard@1"]
+operations = [
+  "forwarded",
+  "secure",
+  "up",
+]
 
 [[secret]]
 id            = "private-key"
