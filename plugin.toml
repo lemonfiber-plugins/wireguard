@@ -23,6 +23,7 @@ criticality = "critical"
 memory_mib  = 50
 reaches     = "the WireGuard peer you name, and only through its address"
 asks_for    = "Dials the WireGuard tunnel everything torrent-shaped is routed through. Its endpoint is an address and port, never a host name: looking a name up would leave outside the tunnel. Where your provider gives a name, look it up yourself and enter the address it answers with. A preshared key is a second secret some providers give beside the peer's public key, which both ends hold; it is asked for only once you turn wireguard:preshared on, so leave it off unless your provider gave you one."
+# It sets the firewall and the tunnel of its network, which Docker lets only root do.
 shape       = "egress-guard"
 last_rules  = "/etc/lemonfiber/last-rules"
 config_path = "/config"
